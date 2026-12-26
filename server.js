@@ -99,7 +99,7 @@ function admin(r) {
 <h1>Vendas</h1><p>${s.n} ingressos pagos, total de ${brl(s.t)} (sem descontar taxas)</p><div><table><tr><th>Data<th>Situação<th>Ingresso<th>Valor<th>Forma<th>Nome<th>WhatsApp<th>E-mail<th>Pago em<th>Abriu a comunidade<th>Código VenoPag</tr>
 ${rows.map(o => `<tr><td>${d(o.created)}<td>${esc(L[o.status] || o.status)}<td>${o.ticket}<td>${brl(o.cents)}<td>${o.method === 'pix' ? 'Pix' : 'Cartão'}<td>${esc(o.name)}<td>${esc(o.phone)}<td>${esc(o.email)}<td>${d(o.paid)}<td>${d(o.opened)}<td>${esc(o.request_number)}</tr>`).join('')}</table></div></html>`, 'text/html; charset=utf-8');
 }
-const FILES = { '/app.js': 'text/javascript', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/hero.webp': 'image/webp', '/escada.webp': 'image/webp' };
+const FILES = { '/app.js': 'text/javascript', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/fundo3d.webp': 'image/webp', '/escada.webp': 'image/webp' };
 http.createServer(async (q, r) => {
   try {
     const p = q.url.split('?')[0], get = q.method === 'GET'; let m;
