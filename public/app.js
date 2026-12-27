@@ -7,8 +7,8 @@ async function init() {
   const c = await (await fetch('/api/config')).json();
   for (const t of c.tickets) {
     const b = document.createElement('button'); b.className = 't';
-    b.innerHTML = '<span class="n" aria-hidden="true">' + t.id + '</span><span class="i"><b>Ingresso ' + t.id + '</b><div class="v">' + brl(t.cents) + '</div>Comunidade e lives</span>';
-    b.onclick = () => { pick = t; $('ft').textContent = 'Ingresso ' + t.id + ': ' + brl(t.cents); $('er').textContent = ''; show('form'); $('name').focus(); }; $('tk').append(b);
+    b.innerHTML = '<span class="n" aria-hidden="true">FOREX</span><span class="i"><b>Taxa de inscrição</b><div class="v">' + brl(t.cents) + '</div>Garantir minha inscrição</span>';
+    b.onclick = () => { pick = t; $('ft').textContent = 'Inscrição: ' + brl(t.cents); $('er').textContent = ''; show('form'); $('name').focus(); }; $('tk').append(b);
   }
   $('pay').hidden = !c.card;
   if (c.support) { $('sp').hidden = false; $('sl').href = 'https://wa.me/' + c.support; }
@@ -29,10 +29,10 @@ async function check() {
   clearTimeout(timer); let o;
   try { const r = await fetch('/api/pedidos/' + token); o = await r.json(); if (r.status === 404) o.status = 'missing'; else if (!r.ok) throw 0; } catch { timer = setTimeout(check, 5000); return; }
   const s = o.status, T = {
-    pending: ['Falta só o pagamento', 'Ingresso ' + o.ticket + ', ' + brl(o.cents) + '. Assim que o pagamento cair, o botão da comunidade aparece aqui. Deixe esta página aberta.'],
-    confirmed: ['Pagamento confirmado', 'Seu ingresso ' + o.ticket + ' está garantido. Toque no botão para entrar na comunidade.'],
-    expired: ['Este pagamento expirou', 'Gere um novo para garantir seu ingresso. Se você já pagou, aguarde nesta página.'], canceled: ['Pagamento cancelado', 'Você pode escolher o ingresso de novo.'],
-    refunded: ['Valor devolvido', 'Este ingresso não dá mais acesso.'], missing: ['Pedido não encontrado', 'Confira o endereço ou escolha seu ingresso.'] }[s] || ['Pagamento em análise', 'Fale com o suporte para conferir este pedido.'];
+    pending: ['Falta só o pagamento', 'Inscrição no Copy Evolute, ' + brl(o.cents) + '. Assim que o pagamento cair, o botão de ativação aparece aqui. Deixe esta página aberta.'],
+    confirmed: ['Pagamento confirmado', 'Sua inscrição está garantida. Toque no botão para combinar a ativação no WhatsApp.'],
+    expired: ['Este pagamento expirou', 'Gere um novo para garantir sua inscrição. Se você já pagou, aguarde nesta página.'], canceled: ['Pagamento cancelado', 'Você pode fazer a inscrição de novo.'],
+    refunded: ['Valor devolvido', 'Esta inscrição não dá mais acesso.'], missing: ['Pedido não encontrado', 'Confira o endereço ou faça sua inscrição.'] }[s] || ['Pagamento em análise', 'Fale com o suporte para conferir este pedido.'];
   $('ot').textContent = T[0]; $('om').textContent = T[1];
   $('px').hidden = !(s === 'pending' && o.method === 'pix'); $('card').hidden = !(s === 'pending' && o.checkout_url && o.method !== 'pix');
   if (!$('px').hidden && $('cp').value !== o.pix) { $('cp').value = o.pix; $('qr').hidden = !o.qr; if (o.qr) $('qr').src = 'data:image/png;base64,' + o.qr; }
@@ -41,4 +41,4 @@ async function check() {
   $('again').hidden = !['expired', 'canceled', 'refunded', 'missing'].includes(s);
   if (s === 'pending' || s === 'expired') timer = setTimeout(check, s === 'pending' ? 4000 : 15000);
 }
-init().catch(() => { show('home'); $('tk').textContent = 'Não consegui carregar os ingressos. Atualize a página.'; });
+init().catch(() => { show('home'); $('tk').textContent = 'Não consegui carregar a inscrição. Atualize a página.'; });

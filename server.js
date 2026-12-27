@@ -10,10 +10,10 @@ const VENO = E.VENO_BASE || 'https://venopagments.com', BASE = E.BASE_URL.replac
 const CARD = E.CARD_ENABLED === '1';
 
 // Para mudar preços, edite aqui (valores em centavos).
-const TICKETS = [[1, 10000], [2, 25000], [3, 50000], [4, 100000], [5, 150000], [6, 500000]].map(([id, cents]) => ({ id, cents }));
+const TICKETS = [{ id: 1, cents: 99700 }]; // taxa de inscrição
 
 const dir = E.DATA_DIR || './data'; fs.mkdirSync(dir, { recursive: true });
-const db = new DatabaseSync(path.join(dir, 'ingressos.db'));
+const db = new DatabaseSync(path.join(dir, 'inscricoes.db'));
 db.exec(`PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS orders(
  token TEXT PRIMARY KEY, ticket INTEGER, cents INTEGER, name TEXT, email TEXT, phone TEXT, method TEXT, request_number TEXT UNIQUE,
  pix TEXT, qr TEXT, checkout_url TEXT, status TEXT, created INTEGER, expires INTEGER, paid INTEGER, opened INTEGER)`);
@@ -73,13 +73,13 @@ async function create(q, r) {
   let b; try { b = JSON.parse(await read(q)); } catch { return send(r, 400, { error: 'Dados inválidos.' }); }
   const t = TICKETS.find(x => x.id === Number(b?.ticket)), name = String(b?.name || '').trim().slice(0, 100), email = String(b?.email || '').trim().slice(0, 150);
   const phone = String(b?.phone || '').replace(/\D/g, ''), cpf = String(b?.cpf || '').replace(/\D/g, ''), method = b?.method === 'credit_card' ? 'credit_card' : 'pix';
-  const bad = !t ? 'Escolha um ingresso.' : name.split(/\s+/).length < 2 ? 'Digite seu nome completo.' : !/^\S+@\S+\.\S+$/.test(email) ? 'Confira o e-mail.' :
-    !/^\d{10,13}$/.test(phone) ? 'Confira o WhatsApp com DDD.' : !validCpf(cpf) ? 'Confira o CPF.' : b.accept !== true ? 'Marque que você concorda com as informações.' :
+  const bad = !t ? 'Atualize a página e tente de novo.' : name.split(/\s+/).length < 2 ? 'Digite seu nome completo.' : !/^\S+@\S+\.\S+$/.test(email) ? 'Confira o e-mail.' :
+    !/^\d{10,13}$/.test(phone) ? 'Confira o WhatsApp com DDD.' : !validCpf(cpf) ? 'Confira o CPF.' : b.accept !== true ? 'Marque que você leu o aviso de risco.' :
     method === 'credit_card' && !CARD ? 'Cartão indisponível no momento.' : '';
   if (bad) return send(r, 400, { error: bad });
   try {
     const j = await veno('/api/cashin', { amount: t.cents / 100, name, document: cpf, email, phone, payment_method: method,
-      description: `Ingresso ${t.id} - Lives`, webhook_url: BASE + '/webhook/venopag' });
+      description: 'Inscricao Copy Evolute Forex', webhook_url: BASE + '/webhook/venopag' });
     const checkout = /^https:\/\//.test(j.checkout_url || '') ? j.checkout_url : '';
     if (!j.request_number || (method === 'pix' ? !j.copyPaste : !checkout)) throw new Error('Resposta incompleta da VenoPag');
     const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
@@ -96,10 +96,10 @@ function admin(r) {
   const d = x => x ? new Date(x).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '-';
   send(r, 200, `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Vendas</title>
 <style>body{font:15px system-ui;margin:20px;background:#101513;color:#eee}div{overflow:auto}table{border-collapse:collapse;white-space:nowrap}td,th{padding:9px 14px 9px 0;text-align:left;border-bottom:1px solid #333}</style>
-<h1>Vendas</h1><p>${s.n} ingressos pagos, total de ${brl(s.t)} (sem descontar taxas)</p><div><table><tr><th>Data<th>Situação<th>Ingresso<th>Valor<th>Forma<th>Nome<th>WhatsApp<th>E-mail<th>Pago em<th>Abriu a comunidade<th>Código VenoPag</tr>
-${rows.map(o => `<tr><td>${d(o.created)}<td>${esc(L[o.status] || o.status)}<td>${o.ticket}<td>${brl(o.cents)}<td>${o.method === 'pix' ? 'Pix' : 'Cartão'}<td>${esc(o.name)}<td>${esc(o.phone)}<td>${esc(o.email)}<td>${d(o.paid)}<td>${d(o.opened)}<td>${esc(o.request_number)}</tr>`).join('')}</table></div></html>`, 'text/html; charset=utf-8');
+<h1>Vendas</h1><p>${s.n} inscrições pagas, total de ${brl(s.t)} (sem descontar taxas)</p><div><table><tr><th>Data<th>Situação<th>Valor<th>Forma<th>Nome<th>WhatsApp<th>E-mail<th>Pago em<th>Abriu o WhatsApp<th>Código VenoPag</tr>
+${rows.map(o => `<tr><td>${d(o.created)}<td>${esc(L[o.status] || o.status)}<td>${brl(o.cents)}<td>${o.method === 'pix' ? 'Pix' : 'Cartão'}<td>${esc(o.name)}<td>${esc(o.phone)}<td>${esc(o.email)}<td>${d(o.paid)}<td>${d(o.opened)}<td>${esc(o.request_number)}</tr>`).join('')}</table></div></html>`, 'text/html; charset=utf-8');
 }
-const FILES = { '/app.js': 'text/javascript', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/fundo3d.webp': 'image/webp', '/escada.webp': 'image/webp' };
+const FILES = { '/app.js': 'text/javascript', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/fundo3d.webp': 'image/webp', '/copy.webp': 'image/webp', '/capa.jpg': 'image/jpeg' };
 http.createServer(async (q, r) => {
   try {
     const p = q.url.split('?')[0], get = q.method === 'GET'; let m;
@@ -117,7 +117,7 @@ http.createServer(async (q, r) => {
     if (get && (m = /^\/entrar\/([\w-]{32})$/.exec(p))) {
       const o = byToken.get(m[1]); if (o?.status !== 'confirmed') return send(r, 302, '', 'text/plain', { Location: o ? '/pedido/' + o.token : '/' });
       db.prepare('UPDATE orders SET opened=COALESCE(opened,?) WHERE token=?').run(Date.now(), o.token);
-      return send(r, 302, '', 'text/plain', { Location: E.COMMUNITY_LINK });
+      return send(r, 302, '', 'text/plain', { Location: E.COMMUNITY_LINK + (E.COMMUNITY_LINK.includes('wa.me/') ? '?text=' + encodeURIComponent('Paguei a inscrição do Copy Evolute e quero ativar. Nome: ' + o.name + '. Pedido: ' + o.request_number) : '') });
     }
     if (q.method === 'POST' && p === '/webhook/venopag') {
       const raw = await read(q); if (!validSig(raw, q.headers['x-veno-signature'])) return send(r, 401, { ok: false });
