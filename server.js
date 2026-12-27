@@ -17,6 +17,8 @@ const db = new DatabaseSync(path.join(dir, 'inscricoes.db'));
 db.exec(`PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS orders(
  token TEXT PRIMARY KEY, ticket INTEGER, cents INTEGER, name TEXT, email TEXT, phone TEXT, method TEXT, request_number TEXT UNIQUE,
  pix TEXT, qr TEXT, checkout_url TEXT, status TEXT, created INTEGER, expires INTEGER, paid INTEGER, opened INTEGER)`);
+// Coluna do download do robô (adicionada depois; ignora se já existe).
+try { db.exec('ALTER TABLE orders ADD COLUMN downloaded INTEGER'); } catch {}
 const byToken = db.prepare('SELECT * FROM orders WHERE token=?'), byReq = db.prepare('SELECT * FROM orders WHERE request_number=?');
 
 async function veno(p, body) {
@@ -96,16 +98,40 @@ function admin(r) {
   const d = x => x ? new Date(x).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '-';
   send(r, 200, `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Vendas</title>
 <style>body{font:15px system-ui;margin:20px;background:#101513;color:#eee}div{overflow:auto}table{border-collapse:collapse;white-space:nowrap}td,th{padding:9px 14px 9px 0;text-align:left;border-bottom:1px solid #333}</style>
-<h1>Vendas</h1><p>${s.n} inscrições pagas, total de ${brl(s.t)} (sem descontar taxas)</p><div><table><tr><th>Data<th>Situação<th>Valor<th>Forma<th>Nome<th>WhatsApp<th>E-mail<th>Pago em<th>Abriu o WhatsApp<th>Código VenoPag</tr>
-${rows.map(o => `<tr><td>${d(o.created)}<td>${esc(L[o.status] || o.status)}<td>${brl(o.cents)}<td>${o.method === 'pix' ? 'Pix' : 'Cartão'}<td>${esc(o.name)}<td>${esc(o.phone)}<td>${esc(o.email)}<td>${d(o.paid)}<td>${d(o.opened)}<td>${esc(o.request_number)}</tr>`).join('')}</table></div></html>`, 'text/html; charset=utf-8');
+<h1>Vendas</h1><p>${s.n} inscrições pagas, total de ${brl(s.t)} (sem descontar taxas)</p><div><table><tr><th>Data<th>Situação<th>Valor<th>Forma<th>Nome<th>WhatsApp<th>E-mail<th>Pago em<th>Abriu a liberação<th>Baixou o robô<th>Código VenoPag</tr>
+${rows.map(o => `<tr><td>${d(o.created)}<td>${esc(L[o.status] || o.status)}<td>${brl(o.cents)}<td>${o.method === 'pix' ? 'Pix' : 'Cartão'}<td>${esc(o.name)}<td>${esc(o.phone)}<td>${esc(o.email)}<td>${d(o.paid)}<td>${d(o.opened)}<td>${d(o.downloaded)}<td>${esc(o.request_number)}</tr>`).join('')}</table></div></html>`, 'text/html; charset=utf-8');
 }
-const FILES = { '/app.js': 'text/javascript', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/fundo3d.webp': 'image/webp', '/copy.webp': 'image/webp', '/capa.jpg': 'image/jpeg' };
+const FILES = { '/app.js': 'text/javascript', '/liberacao.js': 'text/javascript', '/poster.jpg': 'image/jpeg', '/painel.jpg': 'image/jpeg', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/fundo3d.webp': 'image/webp', '/copy.webp': 'image/webp', '/capa.jpg': 'image/jpeg' };
+// Vídeo de apresentação, com suporte a Range (iPhone e Safari exigem).
+function video(q, r) {
+  const f = __dirname + '/public/tutorial.mp4', size = fs.statSync(f).size, m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || '');
+  const base = { ...H, 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+  if (!m) { r.writeHead(200, { ...base, 'Content-Length': size }); return fs.createReadStream(f).pipe(r); }
+  let a = m[1] === '' ? size - Number(m[2]) : Number(m[1]), b = m[1] !== '' && m[2] !== '' ? Number(m[2]) : size - 1;
+  if (!(a >= 0 && a <= b && b < size)) { r.writeHead(416, { ...base, 'Content-Range': 'bytes */' + size }); return r.end(); }
+  r.writeHead(206, { ...base, 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
+  fs.createReadStream(f, { start: a, end: b }).pipe(r);
+}
+const ROBO = __dirname + '/privado/CopyEvolute.ex5';
 http.createServer(async (q, r) => {
   try {
     const p = q.url.split('?')[0], get = q.method === 'GET'; let m;
     if (get && (p === '/' || /^\/pedido\/[\w-]{32}$/.test(p))) return send(r, 200, fs.readFileSync(__dirname + '/public/index.html'), 'text/html; charset=utf-8');
     if (get && FILES[p]) return send(r, 200, fs.readFileSync(__dirname + '/public' + p), FILES[p], { 'Cache-Control': 'public, max-age=3600' });
     if (get && p === '/saude') return send(r, 200, { ok: true });
+    if (get && p === '/tutorial.mp4') return video(q, r);
+    // Página de liberação e download do robô: só com pagamento confirmado.
+    if (get && (m = /^\/liberacao\/([\w-]{32})$/.exec(p))) {
+      const o = byToken.get(m[1]); if (o?.status !== 'confirmed') return send(r, 302, '', 'text/plain', { Location: o ? '/pedido/' + o.token : '/' });
+      db.prepare('UPDATE orders SET opened=COALESCE(opened,?) WHERE token=?').run(Date.now(), o.token);
+      return send(r, 200, fs.readFileSync(__dirname + '/public/liberacao.html', 'utf8').replaceAll('__TOKEN__', o.token), 'text/html; charset=utf-8', { 'X-Robots-Tag': 'noindex' });
+    }
+    if (get && (m = /^\/baixar\/([\w-]{32})$/.exec(p))) {
+      const o = byToken.get(m[1]); if (o?.status !== 'confirmed') return send(r, 302, '', 'text/plain', { Location: o ? '/pedido/' + o.token : '/' });
+      if (limited('d' + o.token, 30, 3600000)) return send(r, 429, 'Muitos downloads. Tente de novo mais tarde.', 'text/plain; charset=utf-8');
+      db.prepare('UPDATE orders SET downloaded=COALESCE(downloaded,?) WHERE token=?').run(Date.now(), o.token);
+      return send(r, 200, fs.readFileSync(ROBO), 'application/octet-stream', { 'Content-Disposition': 'attachment; filename="CopyEvolute.ex5"' });
+    }
     if (get && p === '/api/config') return send(r, 200, { tickets: TICKETS, card: CARD, support: (E.SUPPORT_WHATSAPP || '').replace(/\D/g, '') });
     if (q.method === 'POST' && p === '/api/pedidos') return await create(q, r);
     if (get && (m = /^\/api\/pedidos\/([\w-]{32})$/.exec(p))) {
@@ -116,7 +142,6 @@ http.createServer(async (q, r) => {
     }
     if (get && (m = /^\/entrar\/([\w-]{32})$/.exec(p))) {
       const o = byToken.get(m[1]); if (o?.status !== 'confirmed') return send(r, 302, '', 'text/plain', { Location: o ? '/pedido/' + o.token : '/' });
-      db.prepare('UPDATE orders SET opened=COALESCE(opened,?) WHERE token=?').run(Date.now(), o.token);
       return send(r, 302, '', 'text/plain', { Location: E.COMMUNITY_LINK + (E.COMMUNITY_LINK.includes('wa.me/') ? '?text=' + encodeURIComponent('Paguei a inscrição do Copy Evolute e quero ativar. Nome: ' + o.name + '. Pedido: ' + o.request_number) : '') });
     }
     if (q.method === 'POST' && p === '/webhook/venopag') {

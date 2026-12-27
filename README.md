@@ -3,6 +3,8 @@
 Taxa única de R$ 997 paga pela VenoPag. Mesma base do site de ingressos das lives (branch `main`).
 
 - `/` página de inscrição
+- `/liberacao/<token>` página de liberação (vídeo, passo a passo e download), só com pagamento confirmado
+- `/baixar/<token>` download do robô `CopyEvolute.ex5` (arquivo compilado em `privado/`, sem código-fonte)
 - `/admin` vendas
 - `/webhook/venopag` avisos da VenoPag
 
