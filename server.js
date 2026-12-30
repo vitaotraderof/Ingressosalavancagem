@@ -101,7 +101,7 @@ function admin(r) {
 <h1>Vendas Overlord FX</h1><p>${s.n} vendas pagas, total de ${brl(s.t)} (sem descontar taxas)</p><div><table><tr><th>Data<th>Situação<th>Valor<th>Forma<th>Nome<th>WhatsApp<th>E-mail<th>Pago em<th>Abriu a liberação<th>Baixou o robô<th>Código VenoPag</tr>
 ${rows.map(o => `<tr><td>${d(o.created)}<td>${esc(L[o.status] || o.status)}<td>${brl(o.cents)}<td>${o.method === 'pix' ? 'Pix' : 'Cartão'}<td>${esc(o.name)}<td>${esc(o.phone)}<td>${esc(o.email)}<td>${d(o.paid)}<td>${d(o.opened)}<td>${d(o.downloaded)}<td>${esc(o.request_number)}</tr>`).join('')}</table></div></html>`, 'text/html; charset=utf-8');
 }
-const FILES = { '/app.js': 'text/javascript', '/liberacao.js': 'text/javascript', '/poster.jpg': 'image/jpeg', '/painel.jpg': 'image/jpeg', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/logo.webp': 'image/webp', '/icone.png': 'image/png', '/capa.jpg': 'image/jpeg' };
+const FILES = { '/app.js': 'text/javascript', '/liberacao.js': 'text/javascript', '/poster.jpg': 'image/jpeg', '/painel.jpg': 'image/jpeg', '/display.woff2': 'font/woff2', '/t400.woff2': 'font/woff2', '/t600.woff2': 'font/woff2', '/logo.webp': 'image/webp', '/icone.png': 'image/png', '/capa.jpg': 'image/jpeg', '/grafico.jpg': 'image/jpeg', '/grafico.webp': 'image/webp', '/g-saidas.webp': 'image/webp', '/g-plano.webp': 'image/webp', '/g-painel.webp': 'image/webp' };
 // Vídeo de apresentação, com suporte a Range (iPhone e Safari exigem).
 function video(q, r) {
   const f = __dirname + '/public/tutorial.mp4', size = fs.statSync(f).size, m = /^bytes=(\d*)-(\d*)$/.exec(q.headers.range || '');
