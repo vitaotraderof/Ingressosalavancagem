@@ -58,9 +58,9 @@ code{background:#101114;border:1px solid var(--line);border-radius:6px;padding:1
     <p class="lead">Assista ao vídeo, baixe o robô e siga os 6 passos abaixo. Em poucos minutos ele estará rodando no seu MetaTrader 5, sem precisar compilar nada.</p>
     <div class="cta">
       <a class="btn" href="/baixar/__TOKEN__">Baixar robô (.ex5)</a>
-      <a class="btn ghost" href="#instalar">Ver passo a passo</a>
+      <a class="btn ghost" href="/preset/__TOKEN__">Baixar preset (.set)</a>
     </div>
-    <p class="file">OverlordFX.ex5 · 130 KB · MetaTrader 5 (Windows ou VPS)</p>
+    <p class="file">OverlordFX.ex5 · 190 KB + preset oficial OverlordFX.set · MetaTrader 5 (Windows ou VPS)</p>
   </div>
   <div class="vbox"><div class="video"><video controls preload="metadata" poster="/poster.jpg" playsinline><source src="/tutorial.mp4" type="video/mp4"></video></div></div>
 </div></section>
@@ -109,14 +109,15 @@ code{background:#101114;border:1px solid var(--line);border-radius:6px;padding:1
 .path span+span::before{content:"›";color:var(--cy);margin-right:8px}
 </style>
 <section id="instalar"><div class="wrap">
-  <h2>Instalação em 6 passos</h2>
+  <h2>Instalação em 7 passos</h2>
   <p class="lead">O mesmo passo a passo do vídeo, para você seguir com o MT5 aberto.</p>
   <ol class="steps">
-    <li><div><h3>Baixe o robô</h3><p>Clique em <b>Baixar robô (.ex5)</b> nesta página. O arquivo já vem pronto, sem nada para compilar.</p></div></li>
-    <li><div><h3>Abra a pasta de dados do MT5</h3><p>No MetaTrader 5, vá no menu e abra a pasta de dados. Depois entre nas pastas abaixo e cole o arquivo <code>OverlordFX.ex5</code> dentro de Experts.</p><div class="path"><span>Arquivo</span><span>Abrir Pasta de Dados</span><span>MQL5</span><span>Experts</span></div></div></li>
+    <li><div><h3>Baixe o robô e o preset</h3><p>Clique em <b>Baixar robô (.ex5)</b> e em <b>Baixar preset (.set)</b> nesta página. Os arquivos já vêm prontos, sem nada para compilar.</p></div></li>
+    <li><div><h3>Abra a pasta de dados do MT5</h3><p>No MetaTrader 5, vá no menu e abra a pasta de dados. Cole o <code>OverlordFX.ex5</code> dentro de Experts e o <code>OverlordFX.set</code> dentro de Presets.</p><div class="path"><span>Arquivo</span><span>Abrir Pasta de Dados</span><span>MQL5</span><span>Experts</span></div><div class="path"><span>MQL5</span><span>Presets</span></div></div></li>
     <li><div><h3>Atualize o Navegador</h3><p>Na janela Navegador (Ctrl+N), clique com o botão direito em <b>Consultor Expert</b> e escolha <b>Atualizar</b>. O Overlord FX vai aparecer na lista. Se não aparecer, feche e abra o MT5.</p></div></li>
     <li><div><h3>Arraste para o gráfico</h3><p>Abra o gráfico do ativo que você quer operar e arraste o Overlord FX para dentro dele. Na aba <b>Comum</b>, marque <b>Permitir algotrading</b> e clique em OK. Para operar mais ativos, repita em cada gráfico.</p></div></li>
-    <li><div><h3>Ajuste as configurações básicas</h3><p>Na aba <b>Parâmetros de entrada</b> (ou depois, apertando F7 no gráfico), confira lote e limites do dia. Veja a tabela logo abaixo.</p></div></li>
+    <li><div><h3>Carregue o preset oficial</h3><p>Na aba <b>Parâmetros de entrada</b>, clique em <b>Carregar</b> e escolha <code>OverlordFX.set</code>. Ele deixa o gráfico igual ao das imagens: tema escuro, logo no fundo, zonas de alvo e stop, nome do robô em cada entrada e o Canal de Referência.</p></div></li>
+    <li><div><h3>Ajuste lote e limites</h3><p>Ainda em <b>Parâmetros de entrada</b> (ou depois, apertando F7 no gráfico), confira lote e limites do dia. Veja a tabela logo abaixo.</p></div></li>
     <li><div><h3>Ligue o Algotrading</h3><p>Clique no botão <b>Algotrading</b> na barra de cima do MT5 até ele ficar verde. O chapéu no canto do gráfico fica <b>azul</b>: o robô está operando.</p></div></li>
   </ol>
 </div></section>

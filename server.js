@@ -132,6 +132,11 @@ http.createServer(async (q, r) => {
       db.prepare('UPDATE orders SET downloaded=COALESCE(downloaded,?) WHERE token=?').run(Date.now(), o.token);
       return send(r, 200, fs.readFileSync(ROBO), 'application/octet-stream', { 'Content-Disposition': 'attachment; filename="OverlordFX.ex5"' });
     }
+    if (get && (m = /^\/preset\/([\w-]{32})$/.exec(p))) {
+      const o = byToken.get(m[1]); if (o?.status !== 'confirmed') return send(r, 302, '', 'text/plain', { Location: o ? '/pedido/' + o.token : '/' });
+      if (limited('p' + o.token, 30, 3600000)) return send(r, 429, 'Muitos downloads. Tente de novo mais tarde.', 'text/plain; charset=utf-8');
+      return send(r, 200, fs.readFileSync(__dirname + '/privado/OverlordFX.set'), 'application/octet-stream', { 'Content-Disposition': 'attachment; filename="OverlordFX.set"' });
+    }
     if (get && p === '/api/config') return send(r, 200, { tickets: TICKETS, card: CARD, support: (E.SUPPORT_WHATSAPP || '').replace(/\D/g, '') });
     if (q.method === 'POST' && p === '/api/pedidos') return await create(q, r);
     if (get && (m = /^\/api\/pedidos\/([\w-]{32})$/.exec(p))) {
