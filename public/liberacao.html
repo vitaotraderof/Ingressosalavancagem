@@ -46,6 +46,9 @@ code{background:#101114;border:1px solid var(--line);border-radius:6px;padding:1
 .hero h1{font-size:clamp(38px,5.4vw,60px);background:linear-gradient(180deg,#fff,#b9c7da 55%,#eef4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .lead{margin:18px 0 26px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.um{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start;margin:0 0 18px;padding:18px;border:1.5px solid var(--cy);border-radius:16px;background:linear-gradient(135deg,#2a1a0688,#0b0c0f00)}
+.um .umn{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(90deg,var(--cy),var(--vi));color:#1f0e00;font:700 20px D,Impact,sans-serif}
+.um b{display:block;font-weight:700;color:var(--ink)}.um span{color:var(--mut);font-size:15px}.um .btn{grid-column:2;justify-self:start;margin-top:8px}
 .file{color:var(--mut);font-size:14px;margin-top:14px}
 .video{border-radius:18px;overflow:hidden;border:1px solid #5a3a12;box-shadow:0 0 0 1px rgba(255,176,32,.15),0 30px 80px -20px rgba(255,140,32,.22);background:#000}
 .video video{display:block;width:100%;aspect-ratio:16/9;background:#000}
@@ -55,7 +58,12 @@ code{background:#101114;border:1px solid var(--line);border-radius:6px;padding:1
   <div>
     <span class="pill">Acesso liberado</span>
     <h1>Seu Overlord FX está pronto para instalar</h1>
-    <p class="lead">Assista ao vídeo, baixe o robô e siga os 7 passos abaixo. Em poucos minutos ele estará rodando no seu MetaTrader 5, sem precisar compilar nada.</p>
+    <p class="lead">Assista ao vídeo, baixe o robô e siga os 9 passos abaixo. Em poucos minutos ele estará rodando no seu MetaTrader 5, sem precisar compilar nada.</p>
+    <div class="um">
+      <span class="umn">1</span>
+      <div><b>Primeiro passo: crie sua conta na Ultima Markets</b><span>A corretora parceira do Overlord FX. Abra a conta, entre nela pelo MetaTrader 5 e depois instale o robô.</span></div>
+      <a class="btn" href="https://ultgo.com/la-com/ENGLISH/u8OnO2qd" target="_blank" rel="noopener sponsored">Criar conta na Ultima Markets</a>
+    </div>
     <div class="cta">
       <a class="btn" href="/baixar/__TOKEN__">Baixar robô (.ex5)</a>
       <a class="btn ghost" href="/preset/__TOKEN__">Baixar preset (.set)</a>
@@ -109,9 +117,11 @@ code{background:#101114;border:1px solid var(--line);border-radius:6px;padding:1
 .path span+span::before{content:"›";color:var(--cy);margin-right:8px}
 </style>
 <section id="instalar"><div class="wrap">
-  <h2>Instalação em 7 passos</h2>
+  <h2>Instalação em 9 passos</h2>
   <p class="lead">O mesmo passo a passo do vídeo, para você seguir com o MT5 aberto.</p>
   <ol class="steps">
+    <li><div><h3>Crie sua conta na Ultima Markets</h3><p>A Ultima Markets é a corretora parceira do Overlord FX. Abra a sua conta pelo botão abaixo e escolha uma conta <b>MetaTrader 5</b>. Comece pela conta <b>demo</b> para ver o robô trabalhando sem risco. Guarde o login, a senha e o servidor que a corretora enviar.</p><p style="margin-top:12px"><a class="btn" href="https://ultgo.com/la-com/ENGLISH/u8OnO2qd" target="_blank" rel="noopener sponsored">Criar conta na Ultima Markets</a></p></div></li>
+    <li><div><h3>Entre na conta pelo MetaTrader 5</h3><p>Instale o MetaTrader 5 no computador (ou na VPS). No MT5, vá em <b>Arquivo › Fazer login na conta de negociação</b> e digite o login, a senha e o servidor da Ultima Markets. Quando conectar, o nome da corretora aparece no topo da janela.</p></div></li>
     <li><div><h3>Baixe o robô e o preset</h3><p>Clique em <b>Baixar robô (.ex5)</b> e em <b>Baixar preset (.set)</b> nesta página. Os arquivos já vêm prontos, sem nada para compilar.</p></div></li>
     <li><div><h3>Abra a pasta de dados do MT5</h3><p>No MetaTrader 5, vá no menu e abra a pasta de dados. Cole o <code>OverlordFX.ex5</code> dentro de Experts e o <code>OverlordFX.set</code> dentro de Presets.</p><div class="path"><span>Arquivo</span><span>Abrir Pasta de Dados</span><span>MQL5</span><span>Experts</span></div><div class="path"><span>MQL5</span><span>Presets</span></div></div></li>
     <li><div><h3>Atualize o Navegador</h3><p>Na janela Navegador (Ctrl+N), clique com o botão direito em <b>Consultor Expert</b> e escolha <b>Atualizar</b>. O Overlord FX vai aparecer na lista. Se não aparecer, feche e abra o MT5.</p></div></li>
