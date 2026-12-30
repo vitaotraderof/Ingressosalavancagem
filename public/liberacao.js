@@ -7,13 +7,15 @@
     ['Máximo de posições', '10', 'Quantas operações podem ficar abertas ao mesmo tempo naquele gráfico.'],
     ['Notificação no celular', 'true', 'Envia avisos de entrada, WIN, LOSS e metas para o app do MT5.'],
     ['Posição do painel', 'Direita', 'Lado do gráfico onde o painel aparece.'],
+    ['Arte de fundo', 'true · 10%', 'Liga a arte do Overlord no fundo do gráfico e define a opacidade.'],
+    ['Alvo do Canal de Referência', '2', 'Alvo da estratégia Canal de Referência, em canais a partir da entrada. O método original usa 4.'],
     ['Bloquear spread alto', 'false', 'Se ligado, pula entradas quando o spread estiver muito acima do normal.']
   ];
   document.getElementById('cfg').innerHTML = cfg.map(([p, v, d]) =>
     `<tr><td data-l="Parâmetro"><b>${p}</b></td><td data-l="Recomendado" class="v${v === 'true' ? ' t' : ''}">${v}</td><td data-l="Para que serve">${d}</td></tr>`).join('');
 
   const faq = [
-    ['Preciso compilar ou abrir algum código?', 'Não. O arquivo CopyEvolute.ex5 já vem pronto. É só colar na pasta Experts e arrastar para o gráfico.'],
+    ['Preciso compilar ou abrir algum código?', 'Não. O arquivo OverlordFX.ex5 já vem pronto. É só colar na pasta Experts e arrastar para o gráfico.'],
     ['O chapéu no canto do gráfico está cinza. E agora?', 'Falta liberar o algotrading. Aperte F7 no gráfico, marque “Permitir algotrading” na aba Comum e deixe o botão Algotrading da barra de cima verde.'],
     ['Apareceu “Nenhum robô aprovado nesse ativo”.', 'Nenhuma estratégia passou de 55% de acerto naquele ativo. O robô fica ligado, mas não opera ali, para te proteger. Experimente outro ativo.'],
     ['O painel mostra “Otimizando” ou “Aguardando histórico”.', 'Ao ligar, ele testa cada timeframe no histórico do ativo. Leva de 1 a 3 minutos. Deixe o MT5 aberto que ele termina sozinho.'],

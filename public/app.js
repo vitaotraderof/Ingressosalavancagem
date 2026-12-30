@@ -7,8 +7,8 @@ async function init() {
   const c = await (await fetch('/api/config')).json();
   for (const t of c.tickets) {
     const b = document.createElement('button'); b.className = 't';
-    b.innerHTML = '<span class="n" aria-hidden="true">FOREX</span><span class="i"><b>Taxa de inscrição</b><div class="v">' + brl(t.cents) + '</div>Garantir minha inscrição</span>';
-    b.onclick = () => { pick = t; $('ft').textContent = 'Inscrição: ' + brl(t.cents); $('er').textContent = ''; show('form'); $('name').focus(); }; $('tk').append(b);
+    b.innerHTML = '<span class="n" aria-hidden="true">ROBÔ</span><span class="i"><b>Overlord FX · pagamento único</b><div class="v">' + brl(t.cents) + '</div>Comprar o robô</span>';
+    b.onclick = () => { pick = t; $('ft').textContent = 'Overlord FX: ' + brl(t.cents); $('er').textContent = ''; show('form'); $('name').focus(); }; $('tk').append(b);
   }
   $('pay').hidden = !c.card;
   if (c.support) { $('sp').hidden = false; $('sl').href = 'https://wa.me/' + c.support; }
@@ -29,10 +29,10 @@ async function check() {
   clearTimeout(timer); let o;
   try { const r = await fetch('/api/pedidos/' + token); o = await r.json(); if (r.status === 404) o.status = 'missing'; else if (!r.ok) throw 0; } catch { timer = setTimeout(check, 5000); return; }
   const s = o.status, T = {
-    pending: ['Falta só o pagamento', 'Inscrição no Copy Evolute, ' + brl(o.cents) + '. Assim que o pagamento cair, o botão de ativação aparece aqui. Deixe esta página aberta.'],
+    pending: ['Falta só o pagamento', 'Robô Overlord FX, ' + brl(o.cents) + '. Assim que o pagamento cair, o botão de acesso ao robô aparece aqui. Deixe esta página aberta.'],
     confirmed: ['Pagamento confirmado', 'Seu acesso está liberado. Toque no botão para baixar o robô e ver o passo a passo de instalação. Guarde este link: ele é o seu acesso.'],
-    expired: ['Este pagamento expirou', 'Gere um novo para garantir sua inscrição. Se você já pagou, aguarde nesta página.'], canceled: ['Pagamento cancelado', 'Você pode fazer a inscrição de novo.'],
-    refunded: ['Valor devolvido', 'Esta inscrição não dá mais acesso.'], missing: ['Pedido não encontrado', 'Confira o endereço ou faça sua inscrição.'] }[s] || ['Pagamento em análise', 'Fale com o suporte para conferir este pedido.'];
+    expired: ['Este pagamento expirou', 'Gere um novo para comprar o robô. Se você já pagou, aguarde nesta página.'], canceled: ['Pagamento cancelado', 'Você pode fazer a compra de novo.'],
+    refunded: ['Valor devolvido', 'Esta compra não dá mais acesso ao robô.'], missing: ['Pedido não encontrado', 'Confira o endereço ou faça sua compra.'] }[s] || ['Pagamento em análise', 'Fale com o suporte para conferir este pedido.'];
   $('ot').textContent = T[0]; $('om').textContent = T[1];
   $('px').hidden = !(s === 'pending' && o.method === 'pix'); $('card').hidden = !(s === 'pending' && o.checkout_url && o.method !== 'pix');
   if (!$('px').hidden && $('cp').value !== o.pix) { $('cp').value = o.pix; $('qr').hidden = !o.qr; if (o.qr) $('qr').src = 'data:image/png;base64,' + o.qr; }
@@ -42,4 +42,4 @@ async function check() {
   $('again').hidden = !['expired', 'canceled', 'refunded', 'missing'].includes(s);
   if (s === 'pending' || s === 'expired') timer = setTimeout(check, s === 'pending' ? 4000 : 15000);
 }
-init().catch(() => { show('home'); $('tk').textContent = 'Não consegui carregar a inscrição. Atualize a página.'; });
+init().catch(() => { show('home'); $('tk').textContent = 'Não consegui carregar a compra. Atualize a página.'; });
